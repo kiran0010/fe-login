@@ -1,15 +1,18 @@
 import { useMutation } from "@tanstack/react-query";
 import { authApi } from "./authApi";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { addUserCredential } from "@/store/slices/userCredentialSlice";
+import { addLoginError, clearLoginError } from "@/store/slices/errorHandleData";
 import { useCookies } from "@/hooks/general/useCookies";
 import { PROTECTED_ROUTES_PATHS } from "@/routes/protectedRoutes";
+import type { RootState } from "@/store";
 
 export const useAuthApi = () => {
   const { setCookie } = useCookies();
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const exError: any = useSelector((state: RootState) => state.loginError)
 
   const loginMutation = useMutation({
     mutationFn: authApi.login,
@@ -18,11 +21,19 @@ export const useAuthApi = () => {
       setCookie("token", response?.data?.token!);
       // Update Redux store
       dispatch(addUserCredential({ user: response?.data?.user! }));
+      dispatch(clearLoginError());
       // Redirect to onboarding
       navigate(PROTECTED_ROUTES_PATHS.DASHBOARD.path);
     },
     onError: (error) => {
       console.error("Login failed:", error);
+      // console.log("hjklnk", exError)
+
+      if (exError.loginError) {
+        dispatch(addLoginError({ noOfAttempts: exError.loginError.noOfAttempts + 1, timestamp: new Date() }));
+      } else {
+        dispatch(addLoginError({ noOfAttempts: 1, timestamp: new Date() }));
+      }
     },
   });
 

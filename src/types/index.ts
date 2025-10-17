@@ -13,7 +13,7 @@ export type {
   PublicRoutesType,
   SharedRoutesType,
 } from "@/types/common/routesTypes";
-export type { UserRole, UserDataType } from "@/types/common/userDataTypes";
+export type { UserRole, UserDataType, LoginErrorDataType } from "@/types/common/userDataTypes";
 export type {
   AuthRequestType,
   AuthResponseType,

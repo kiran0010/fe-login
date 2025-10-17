@@ -5,3 +5,4 @@ export const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID;
 export const VITE_MERCHANT_PORTAL = import.meta.env.VITE_MERCHANT_PORTAL;
 export const NMI_PAYMENT_TOKENIZATION_KEY = import.meta.env.VITE_NMI_KEY;
 export const NMI_PAYMENT_LINK = import.meta.env.VITE_NMI_PAYMENT_LINK;
+export const CAPTCHA_SITE_KEY = import.meta.env.VITE_CAPTCHA_SITE_KEY;

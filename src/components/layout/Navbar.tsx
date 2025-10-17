@@ -80,38 +80,6 @@ const Navbar = () => {
         label: "Dashboard",
       },
       {
-        to: "/team",
-        label: "Team",
-      },
-      {
-        to: "/clients",
-        label: "Client Management",
-      },
-      {
-        to: "/gifts",
-        label: "Gift Catalog",
-      },
-      {
-        to: "/preset-gift-boxes",
-        label: "Preset Gift Box Setup",
-      },
-      {
-        to: "/packaging",
-        label: "Packaging & Delivery",
-      },
-      {
-        to: "/track-orders",
-        label: "Track Orders",
-      },
-      {
-        to: "/inventory-management",
-        label: "Inventory Management",
-      },
-      {
-        to: "/invoices",
-        label: "Invoices & Payments",
-      },
-      {
         to: "/settings",
         label: "Settings",
       },

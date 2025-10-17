@@ -10,3 +10,8 @@ export interface UserDataType {
   platformId: string;
   // add fields as needed
 }
+
+export interface LoginErrorDataType {
+  noOfAttempts?: number;
+  timestamp?: Date;
+}

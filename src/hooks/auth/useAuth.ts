@@ -17,14 +17,20 @@ import {
 import { errorToast, extractQueryParams, successToast } from "@/utils";
 import type { SignUpRequestType } from "@/types";
 import type { IApiError } from "@/types/common/apiTypes";
+import { useSelector } from "react-redux";
+import type { RootState } from "@/store";
+
 
 export const useAuth = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const exError: any = useSelector((state: RootState) => state.loginError)
   // const searchParams = useSearchParams();
   const authApi = useAuthApi();
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [showCaptchaModal, setShowCaptchaModal] = useState(false);
+  const [pendingLoginData, setPendingLoginData] = useState<LoginFormData | null>(null);
 
   console.log("params >>", extractQueryParams());
 
@@ -68,13 +74,62 @@ export const useAuth = () => {
     },
   });
 
+  // Handle captcha verification
+  const handleCaptchaVerify = (token: string) => {
+    setShowCaptchaModal(false);
+    
+    // Proceed with login after captcha verification
+    if (pendingLoginData) {
+      proceedWithLogin(pendingLoginData, token);
+    }
+  };
+
+  // Proceed with login after captcha verification
+  const proceedWithLogin = async (data: LoginFormData, token: string) => {
+    try {
+      // Here you can send the captcha token to your backend for verification
+      // For now, we'll just proceed with the login
+      console.log("Captcha token:", token);
+      await authApi.login(data);
+      successToast("Login successful");
+      navigate(PROTECTED_ROUTES_PATHS.DASHBOARD.path);
+      
+      // Reset states
+      setPendingLoginData(null);
+    } catch (error: unknown) {
+      console.log("error >>>>>>>>");
+      const apiError = error as IApiError;
+      errorToast(
+        apiError?.message ||
+          "Login failed. Please check your credentials and try again."
+      );
+    }
+  };
+
   // Handle login
   const handleLogin = async (data: LoginFormData) => {
     try {
+      // check if no of attempts is greater than 7 then check the time different with current one is 5 mins
+      if (exError.loginError) { 
+      const timeDiff = new Date(exError.loginError.timestamp).getTime() - new Date().getTime();
+        if (timeDiff < 1000 * 60 * 5 && exError.loginError.noOfAttempts >= 7) {
+          throw new Error(`Too many attempts. Please try again after ${Math.floor((1000 * 60 * 5 - timeDiff) / 1000)/60} minutes`);
+        }
+        // If no of attempts is >= 5, show captcha modal
+      if (exError.loginError.noOfAttempts >= 5) {
+        console.log("captcha active");
+        setPendingLoginData(data);
+        setShowCaptchaModal(true);
+        return;
+      }
+      }
+    
+      
       await authApi.login(data);
       successToast("Login successful");
       navigate(PROTECTED_ROUTES_PATHS.DASHBOARD.path);
     } catch (error: unknown) {
+      console.log("error >>>>>>>>");
       const apiError = error as IApiError;
       errorToast(
         apiError?.message ||
@@ -183,6 +238,11 @@ export const useAuth = () => {
     setShowPassword,
     showConfirmPassword,
     setShowConfirmPassword,
+
+    // Captcha state and handlers
+    showCaptchaModal,
+    setShowCaptchaModal,
+    handleCaptchaVerify,
 
     // Loading states
     isLoginLoading: authApi.isLoading,

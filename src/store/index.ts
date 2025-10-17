@@ -6,15 +6,18 @@ import {
   userCredentialReducer,
 } from "./slices/userCredentialSlice";
 import { loaderDataReducer } from "./slices/loaderDataSlice";
+import { clearLoginError, loginErrorReducer } from "./slices/errorHandleData";
 
 const rootReducer = combineReducers({
   userCredential: userCredentialReducer,
   loaderData: loaderDataReducer,
+  loginError: loginErrorReducer,
 });
 
 // clear all redux store
 export const clearAllReduxStore = () => {
   store.dispatch(clearUserCredential());
+  store.dispatch(clearLoginError());
 };
 
 const persistConfig = {

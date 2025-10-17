@@ -16,6 +16,7 @@ import {
 import { Eye, EyeOff } from "lucide-react";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { FormErrorMessage } from "@/components/shared/FormErrorMessage";
+import { ReCaptchaModal } from "@/components/shared";
 
 const LoginPage = () => {
   const {
@@ -26,6 +27,9 @@ const LoginPage = () => {
     setShowPassword,
     isLoginLoading,
     checkSuccessMessage,
+    showCaptchaModal,
+    setShowCaptchaModal,
+    handleCaptchaVerify,
   } = useAuth();
 
   useEffect(() => {
@@ -180,6 +184,13 @@ const LoginPage = () => {
           </Card>
         </div>
       </div>
+
+      {/* ReCaptcha Modal */}
+      <ReCaptchaModal
+        isOpen={showCaptchaModal}
+        onVerify={handleCaptchaVerify}
+        onClose={() => setShowCaptchaModal(false)}
+      />
     </GoogleOAuthProvider>
   );
 };
