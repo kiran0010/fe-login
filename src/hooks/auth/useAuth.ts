@@ -77,7 +77,7 @@ export const useAuth = () => {
   // Handle captcha verification
   const handleCaptchaVerify = (token: string) => {
     setShowCaptchaModal(false);
-    
+
     // Proceed with login after captcha verification
     if (pendingLoginData) {
       proceedWithLogin(pendingLoginData, token);
@@ -93,7 +93,7 @@ export const useAuth = () => {
       await authApi.login(data);
       successToast("Login successful");
       navigate(PROTECTED_ROUTES_PATHS.DASHBOARD.path);
-      
+
       // Reset states
       setPendingLoginData(null);
     } catch (error: unknown) {
@@ -101,7 +101,7 @@ export const useAuth = () => {
       const apiError = error as IApiError;
       errorToast(
         apiError?.message ||
-          "Login failed. Please check your credentials and try again."
+        "Login failed. Please check your credentials and try again."
       );
     }
   };
@@ -110,21 +110,35 @@ export const useAuth = () => {
   const handleLogin = async (data: LoginFormData) => {
     try {
       // check if no of attempts is greater than 7 then check the time different with current one is 5 mins
-      if (exError.loginError) { 
-      const timeDiff = new Date(exError.loginError.timestamp).getTime() - new Date().getTime();
-        if (timeDiff < 1000 * 60 * 5 && exError.loginError.noOfAttempts >= 7) {
-          throw new Error(`Too many attempts. Please try again after ${Math.floor((1000 * 60 * 5 - timeDiff) / 1000)/60} minutes`);
+      if (exError.loginError) {
+        // const timeDiff = new Date(exError.loginError.timestamp).getTime() - new Date().getTime();
+        // if (timeDiff < 1000 * 60 * 5 && exError.loginError.noOfAttempts >= 7) {
+        //   throw new Error(`Too many attempts. Please try again after ${Math.floor((1000 * 60 * 5 - timeDiff) / 1000)/60} minutes`);
+        // }
+        const MAX_ATTEMPTS = 7;
+        const LOCK_TIME_MS = 1000 * 60 * 5; // 5 minutes
+
+        if (exError?.loginError?.timestamp && exError?.loginError?.noOfAttempts >= MAX_ATTEMPTS) {
+          const lastAttemptTime = new Date(exError.loginError.timestamp).getTime();
+          const currentTime = Date.now();
+          const timeDiff = currentTime - lastAttemptTime; // time since last attempt
+
+          if (timeDiff < LOCK_TIME_MS) {
+            const remainingMs = LOCK_TIME_MS - timeDiff;
+            const remainingMinutes = (remainingMs / 1000 / 60).toFixed(1);
+            throw new Error(`Too many attempts. Please try again after ${remainingMinutes} minutes`);
+          }
         }
         // If no of attempts is >= 5, show captcha modal
-      if (exError.loginError.noOfAttempts >= 5) {
-        console.log("captcha active");
-        setPendingLoginData(data);
-        setShowCaptchaModal(true);
-        return;
+        if (exError.loginError.noOfAttempts >= 5) {
+          console.log("captcha active");
+          setPendingLoginData(data);
+          setShowCaptchaModal(true);
+          return;
+        }
       }
-      }
-    
-      
+
+
       await authApi.login(data);
       successToast("Login successful");
       navigate(PROTECTED_ROUTES_PATHS.DASHBOARD.path);
@@ -133,7 +147,7 @@ export const useAuth = () => {
       const apiError = error as IApiError;
       errorToast(
         apiError?.message ||
-          "Login failed. Please check your credentials and try again."
+        "Login failed. Please check your credentials and try again."
       );
     }
   };
